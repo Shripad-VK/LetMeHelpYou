@@ -44,7 +44,7 @@
 		"*Description :* "+qmessage+" \n" +
 		"*Thanks!*";
 
-		var formURL="https://wa.me/918446838361?text="+encodeURI(urlString);
+		var formURL="https://wa.me/918446838361?text="+encodeURIComponent(urlString);
 		
 		window.open(formURL);
 
