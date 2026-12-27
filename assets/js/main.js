@@ -1,7 +1,12 @@
 /*
-	Phantom by HTML5 UP
-	html5up.net | @ajlkn
+	Let Me Help You — main.js
+	Based on Phantom by HTML5 UP (html5up.net | @ajlkn)
 	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+
+	Customizations:
+	  - "Ask a question" form now posts to a Google Form (anonymous, no login needed).
+	  - Google Form field IDs are mapped below.
+	  - The old WhatsApp-only submit handler has been removed.
 */
 
 (function($) {
@@ -30,28 +35,70 @@
 		if (browser.mobile)
 			$body.addClass('is-touch');
 
-	// Forms.
+	// =====================================================================
+	// Google Form submission for "Ask a question"
+	// =====================================================================
+		var GOOGLE_FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSdIWV-dvmKFAaNWR7zqIIdqoKnRBY9IPle-ncqfFGA9-lsB7g/formResponse";
+
+		var GOOGLE_FORM_ENTRY = {
+			name:     "entry.2019521249",
+			email:    "entry.511462318",
+			contact:  "entry.1062661247",
+			topic:    "entry.963978212",
+			question: "entry.564664678"
+		};
+
+		// Hidden iframe so submission doesn't navigate away.
+			$body.append('<iframe name="gf-hidden" id="gf-hidden" style="display:none;"></iframe>');
+
+		$( "#questions" ).submit(function( event ) {
+
+			event.preventDefault();
+
+			var $form   = $(this),
+				name    = ( $("#name").val()    || "" ).trim(),
+				email   = ( $("#email").val()   || "" ).trim(),
+				contact = ( $("#contact").val() || "" ).trim(),
+				topic   = ( $("#qtitle").val()  || "" ).trim(),
+				qmsg    = ( $("#qmessage").val()|| "" ).trim(),
+				$status = $("#questions-status");
+
+			// Basic validation (Topic + Question are required in the form markup).
+			if (!topic || !qmsg) {
+				if ($status.length)
+					$status.text("Please fill in Topic and Question.");
+				return;
+			}
+
+			// Build a temporary Google Form post targeting the hidden iframe.
+			var $gf = $('<form>', {
+				action: GOOGLE_FORM_ACTION,
+				method: "POST",
+				target: "gf-hidden"
+			}).append(
+				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.name,     value: name    }),
+				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.email,    value: email   }),
+				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.contact,  value: contact }),
+				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.topic,    value: topic   }),
+				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.question, value: qmsg    })
+			).appendTo($body);
+
+			$gf.submit();
+			$gf.remove();
+
+			// User feedback.
+			if ($status.length)
+				$status.text("Thanks — your question has been added. The author will reply within a day.");
+
+			// Reset form fields.
+			$form[0].reset();
+		});
+
+	// =====================================================================
+	// Auto-resizing textareas (unchanged from template)
+	// =====================================================================
 		var $form = $('form');
 
-	// Form Submit
-	$( "#questions" ).submit(function( event ) {
-		var name = $("#name").val();
-		var qtitle = $("#qtitle").val();
-		var qmessage = $("#qmessage").val();
-		var urlString = "*LetMeHelpYou* \n"+
-		"*Name :* "+name+" \n" +
-		"*Title :* "+qtitle+" \n" +
-		"*Description :* "+qmessage+" \n" +
-		"*Thanks!*";
-
-		var formURL="https://wa.me/918446838361?text="+encodeURIComponent(urlString);
-		
-		window.open(formURL);
-
-		event.preventDefault();
-	});
-	
-	// Auto-resizing textareas.
 		$form.find('textarea').each(function() {
 
 			var $this = $(this),
@@ -107,7 +154,9 @@
 
 		});
 
-	// Menu.
+	// =====================================================================
+	// Menu (unchanged from template)
+	// =====================================================================
 		var $menu = $('#menu');
 
 		$menu.wrapInner('<div class="inner"></div>');

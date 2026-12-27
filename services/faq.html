@@ -8,6 +8,23 @@
 		<link rel="icon" type="image/x-icon" href="../images/hands.png">
 		<link rel="stylesheet" href="../assets/css/main.css" />
 		<noscript><link rel="stylesheet" href="../assets/css/noscript.css" /></noscript>
+		<style>
+			/* FAQ filter bar */
+			.faq-filters { display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 2rem; }
+			.faq-filters button {
+				font: inherit; cursor:pointer; padding:.5rem 1rem; border-radius:2rem;
+				border:1px solid rgba(255,255,255,.35); background:transparent; color:inherit;
+				transition:background .2s, border-color .2s;
+			}
+			.faq-filters button.active,
+			.faq-filters button:hover { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.7); }
+			.faq-item { border-bottom:1px solid rgba(255,255,255,.15); padding:1.25rem 0; }
+			.faq-item h2 { margin:0 0 .5rem; font-size:1.15em; }
+			.faq-item .meta { font-size:.8em; opacity:.6; margin:0 0 .5rem; }
+			.faq-item .answer { margin:0; }
+			.faq-empty { opacity:.7; padding:1rem 0; }
+			.faq-loading { opacity:.7; padding:1rem 0; }
+		</style>
 	</head>
 	<body class="is-preload">
 		<div id="wrapper">
@@ -42,26 +59,48 @@
 					<div class="inner">
 						<h1>FAQ</h1>
 
-						<h2>Is this for freshers or experienced professionals?</h2>
-						<p>Both. Whether you're a recent graduate trying to break in or an experienced professional planning your next move, the plan is built around where you are and where you want to go.</p>
+						<!-- Static baseline FAQs -->
+						<div id="static-faq">
+							<div class="faq-item">
+								<h2>Is this for freshers or experienced professionals?</h2>
+								<p class="answer">Both. Whether you're a recent graduate trying to break in or an experienced professional planning your next move, the plan is built around where you are and where you want to go.</p>
+							</div>
+							<div class="faq-item">
+								<h2>How do the 1:1 sessions work?</h2>
+								<p class="answer">We start with a short conversation about your goals, current resume, and target roles. From there I build a customized plan — usually a mix of resume work, LinkedIn and outreach strategy, and interview prep — and we work through it together at your pace.</p>
+							</div>
+							<div class="faq-item">
+								<h2>Do you provide job referrals?</h2>
+								<p class="answer">I can guide you on how referrals work and who to reach out to, and share how to approach people effectively. Referrals depend on the company and role — I'll be upfront about what's realistic in each case.</p>
+							</div>
+							<div class="faq-item">
+								<h2>How long does it take to see results?</h2>
+								<p class="answer">It varies by role and market, but most people see a clear improvement in resume response rates and interview callbacks within a few weeks of consistent work. The goal is a repeatable process, not a one-time fix.</p>
+							</div>
+							<div class="faq-item">
+								<h2>Do you help with LinkedIn?</h2>
+								<p class="answer">Yes — profile setup, headline and summary, and outreach messages that actually get replies. Your LinkedIn is often the first thing a recruiter sees, so we treat it as seriously as the resume.</p>
+							</div>
+							<div class="faq-item">
+								<h2>How do I get started?</h2>
+								<p class="answer">Use the "Ask a question" form at the bottom of the page, or reach out on WhatsApp. Tell me a bit about your situation and target role, and I'll get back to you with next steps.</p>
+							</div>
+							<div class="faq-item">
+								<h2>Is there a fee?</h2>
+								<p class="answer">[Placeholder — add your pricing or "reach out for details" here.]</p>
+							</div>
+						</div>
 
-						<h2>How do the 1:1 sessions work?</h2>
-						<p>We start with a short conversation about your goals, current resume, and target roles. From there I build a customized plan — usually a mix of resume work, LinkedIn and outreach strategy, and interview prep — and we work through it together at your pace.</p>
-
-						<h2>Do you provide job referrals?</h2>
-						<p>I can guide you on how referrals work and who to reach out to, and share how to approach people effectively. Referrals depend on the company and role — I'll be upfront about what's realistic in each case.</p>
-
-						<h2>How long does it take to see results?</h2>
-						<p>It varies by role and market, but most people see a clear improvement in resume response rates and interview callbacks within a few weeks of consistent work. The goal is a repeatable process, not a one-time fix.</p>
-
-						<h2>Do you help with LinkedIn?</h2>
-						<p>Yes — profile setup, headline and summary, and outreach messages that actually get replies. Your LinkedIn is often the first thing a recruiter sees, so we treat it as seriously as the resume.</p>
-
-						<h2>How do I get started?</h2>
-						<p>Use the "Ask a question" form at the bottom of the page, or reach out on WhatsApp. Tell me a bit about your situation and target role, and I'll get back to you with next steps.</p>
-
-						<h2>Is there a fee?</h2>
-						<p>[Placeholder — add your pricing or "reach out for details" here.]</p>
+						<!-- Submitted questions from Google Sheet -->
+						<h2 style="margin-top:2.5rem;">Questions from visitors</h2>
+						<div class="faq-filters" id="faq-filters" hidden>
+							<button type="button" data-filter="all" class="active">All</button>
+							<button type="button" data-filter="answered">Answered</button>
+							<button type="button" data-filter="recent">Recent</button>
+						</div>
+						<div id="sheet-faq" aria-live="polite">
+							<p class="faq-loading" id="faq-loading">Loading questions…</p>
+						</div>
 
 						<ul class="actions">
 							<li><a href="../index.html#footer" class="button primary">Ask a question</a></li>
@@ -78,20 +117,29 @@
 							<form method="post" id="questions">
 								<div class="fields">
 									<div class="field half">
-										<input type="text" name="name" id="name" placeholder="Enter Name" required/>
+										<input type="text" name="name" id="name" placeholder="Enter Name (optional)" />
 									</div>
 									<div class="field half">
-										<input type="text" name="qtitle" id="qtitle" placeholder="Enter Topic" required/>
+										<input type="email" name="email" id="email" placeholder="Enter Email (optional)" />
+									</div>
+									<div class="field half">
+										<input type="text" name="contact" id="contact" placeholder="WhatsApp Number (optional)" />
+									</div>
+									<div class="field half">
+										<input type="text" name="qtitle" id="qtitle" placeholder="Enter Topic" required />
 									</div>
 									<div class="field">
 										<textarea name="qmessage" id="qmessage" placeholder="Enter Question" required></textarea>
 									</div>
 								</div>
 								<ul class="actions">
-									<li><input type="submit" value="Send" class="primary"/></li>
-									<li><input type="reset" value="Clear" class="primary"/></li>
+									<li><input type="submit" value="Send" class="primary" /></li>
+									<li><input type="reset" value="Clear" class="primary" /></li>
 								</ul>
+								<p id="questions-status" aria-live="polite" style="margin-top:.75rem; font-size:.9em;"></p>
 							</form>
+							<!-- hidden iframe target so the page doesn't navigate -->
+							<iframe name="gf-hidden" id="gf-hidden" style="display:none;"></iframe>
 						</section>
 						<section>
 							<h2>Follow</h2>
@@ -115,5 +163,139 @@
 			<script src="../assets/js/browser.min.js"></script>
 			<script src="../assets/js/breakpoints.min.js"></script>
 			<script src="../assets/js/main.js"></script>
+
+		<!-- FAQ sheet reader -->
+			<script>
+			(function () {
+				var SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS-TuTes47CDh1tcVhyyaCctCL158FcqCy7uxK3SWP9SocQo2kiUFNTZm3z5X8ITdKLLjViRSeUuAJi/pub?output=csv";
+
+				var mount = document.getElementById("sheet-faq");
+				var loading = document.getElementById("faq-loading");
+				var filtersBar = document.getElementById("faq-filters");
+				var allItems = [];
+
+				function escapeHtml(s) {
+					return String(s == null ? "" : s)
+						.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+						.replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+				}
+
+				// Minimal CSV parser (handles quoted fields + commas + newlines)
+				function parseCSV(text) {
+					var rows = [], row = [], field = "", inQ = false;
+					for (var i = 0; i < text.length; i++) {
+						var c = text[i], next = text[i + 1];
+						if (inQ) {
+							if (c === '"' && next === '"') { field += '"'; i++; }
+							else if (c === '"') { inQ = false; }
+							else { field += c; }
+						} else {
+							if (c === '"') { inQ = true; }
+							else if (c === ',') { row.push(field); field = ""; }
+							else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ""; }
+							else if (c === '\r') { /* skip */ }
+							else { field += c; }
+						}
+					}
+					if (field.length || row.length) { row.push(field); rows.push(row); }
+					return rows.filter(function (r) { return r.some(function (c) { return c.trim() !== ""; }); });
+				}
+
+				function colIndex(headers, names) {
+					for (var i = 0; i < headers.length; i++) {
+						var h = (headers[i] || "").toLowerCase().trim();
+						for (var j = 0; j < names.length; j++) {
+							if (h.indexOf(names[j]) !== -1) return i;
+						}
+					}
+					return -1;
+				}
+
+				function render(filter) {
+					var list = allItems.slice();
+					if (filter === "answered") {
+						list = list.filter(function (q) { return q.answer && q.published; });
+					}
+					if (filter === "recent") {
+						list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+						list = list.slice(0, 10);
+					}
+					if (!list.length) {
+						mount.innerHTML = '<p class="faq-empty">No questions match this filter yet.</p>';
+						return;
+					}
+					mount.innerHTML = list.map(function (q) {
+						var meta = [];
+						if (q.name) meta.push("— " + escapeHtml(q.name));
+						if (q.topic) meta.push(escapeHtml(q.topic));
+						return '<div class="faq-item">' +
+							'<h2>' + escapeHtml(q.question) + '</h2>' +
+							(meta.length ? '<p class="meta">' + meta.join(" · ") + '</p>' : '') +
+							'<p class="answer">' + escapeHtml(q.answer) + '</p>' +
+							'</div>';
+					}).join("");
+				}
+
+				function applyFilter(filter) {
+					var btns = filtersBar.querySelectorAll("button");
+					for (var i = 0; i < btns.length; i++) {
+						btns[i].classList.toggle("active", btns[i].getAttribute("data-filter") === filter);
+					}
+					render(filter);
+				}
+
+				if (!SHEET_CSV_URL || SHEET_CSV_URL.indexOf("YOUR_PUBLISHED") === 0) {
+					loading.textContent = "FAQ feed not configured yet.";
+					return;
+				}
+
+				fetch(SHEET_CSV_URL, { cache: "no-store" })
+					.then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+					.then(function (csv) {
+						var rows = parseCSV(csv);
+						if (!rows.length) throw new Error("Empty sheet");
+						var headers = rows[0].map(function (h) { return h.trim().toLowerCase(); });
+						var iName = colIndex(headers, ["name"]);
+						var iTopic = colIndex(headers, ["topic", "title"]);
+						var iQ = colIndex(headers, ["question", "message"]);
+						var iA = colIndex(headers, ["answer"]);
+						var iPub = colIndex(headers, ["published", "publish"]);
+						var iTs = colIndex(headers, ["timestamp"]);
+
+						allItems = rows.slice(1).map(function (r) {
+							var ts = iTs >= 0 ? Date.parse(r[iTs] || "") : NaN;
+							return {
+								name: iName >= 0 ? (r[iName] || "").trim() : "",
+								topic: iTopic >= 0 ? (r[iTopic] || "").trim() : "",
+								question: iQ >= 0 ? (r[iQ] || "").trim() : "",
+								answer: iA >= 0 ? (r[iA] || "").trim() : "",
+								published: iPub >= 0 ? /^y|yes|true|1$/i.test((r[iPub] || "").trim()) : true,
+								ts: isNaN(ts) ? 0 : ts
+							};
+						}).filter(function (q) { return q.question && q.answer; });
+
+						if (!allItems.length) {
+							loading.textContent = "No answered questions yet — check back soon.";
+							loading.className = "faq-empty";
+							return;
+						}
+
+						// Only show "answered" (has answer) to visitors
+						allItems = allItems.filter(function (q) { return q.answer; });
+						loading.style.display = "none";
+						filtersBar.hidden = false;
+						filtersBar.addEventListener("click", function (e) {
+							var b = e.target.closest("button");
+							if (b) applyFilter(b.getAttribute("data-filter"));
+						});
+						applyFilter("all");
+					})
+					.catch(function (err) {
+						loading.textContent = "Could not load questions right now.";
+						console.warn("FAQ fetch failed:", err);
+					});
+			})();
+			</script>
+
 	</body>
 </html>
