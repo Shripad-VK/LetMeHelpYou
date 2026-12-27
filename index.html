@@ -144,20 +144,29 @@
 							<form method="post" id="questions">
 								<div class="fields">
 									<div class="field half">
-										<input type="text" name="name" id="name" placeholder="Enter Name" required/>
+										<input type="text" name="name" id="name" placeholder="Enter Name (optional)" />
 									</div>
 									<div class="field half">
-										<input type="text" name="qtitle" id="qtitle" placeholder="Enter Topic" required/>
+										<input type="email" name="email" id="email" placeholder="Enter Email (optional)" />
+									</div>
+									<div class="field half">
+										<input type="text" name="contact" id="contact" placeholder="WhatsApp Number (optional)" />
+									</div>
+									<div class="field half">
+										<input type="text" name="qtitle" id="qtitle" placeholder="Enter Topic" required />
 									</div>
 									<div class="field">
 										<textarea name="qmessage" id="qmessage" placeholder="Enter Question" required></textarea>
 									</div>
 								</div>
 								<ul class="actions">
-									<li><input type="submit" value="Send" class="primary"/></li>
-									<li><input type="reset" value="Clear" class="primary"/></li>
+									<li><input type="submit" value="Send" class="primary" /></li>
+									<li><input type="reset" value="Clear" class="primary" /></li>
 								</ul>
+								<p id="questions-status" aria-live="polite" style="margin-top:.75rem; font-size:.9em;"></p>
 							</form>
+							<!-- hidden iframe target so the page doesn't navigate -->
+							<iframe name="gf-hidden" id="gf-hidden" style="display:none;"></iframe>
 						</section>
 						<section>
 							<h2>Follow</h2>
