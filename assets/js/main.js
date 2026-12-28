@@ -4,8 +4,8 @@
 	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
 
 	Customizations:
-	  - "Ask a question" form now posts to a Google Form (anonymous, no login needed).
-	  - Google Form field IDs are mapped below.
+	  - "Ask a question" form posts to a Google Form (anonymous, no login needed).
+	  - Success feedback shown as a centered popup.
 	  - The old WhatsApp-only submit handler has been removed.
 */
 
@@ -51,6 +51,40 @@
 		// Hidden iframe so submission doesn't navigate away.
 			$body.append('<iframe name="gf-hidden" id="gf-hidden" style="display:none;"></iframe>');
 
+	// Success popup for "Ask a question"
+		function showQuestionPopup() {
+
+			// Remove any existing popup
+				$(".q-popup-overlay").remove();
+
+			var $overlay = $(
+				'<div class="q-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="q-popup-title">' +
+					'<div class="q-popup">' +
+						'<div class="q-popup-icon">&#10003;</div>' +
+						'<h3 id="q-popup-title">Question received!</h3>' +
+						'<p>Your question has been added to the FAQ page.<br>The author will reply within a day.</p>' +
+						'<button type="button">OK</button>' +
+					'</div>' +
+				'</div>'
+			);
+
+			$overlay.find("button").on("click", function() { $overlay.remove(); });
+			$overlay.on("click", function(e) { if (e.target === this) $overlay.remove(); });
+
+			$(document).on("keydown.qpopup", function(e) {
+				if (e.keyCode === 27) {
+					$overlay.remove();
+					$(document).off("keydown.qpopup");
+				}
+			});
+
+			$body.append($overlay);
+
+			// Auto-dismiss after 4.5 seconds
+				window.setTimeout(function() { $overlay.remove(); }, 4500);
+
+		}
+
 		$( "#questions" ).submit(function( event ) {
 
 			event.preventDefault();
@@ -60,38 +94,34 @@
 				email   = ( $("#email").val()   || "" ).trim(),
 				contact = ( $("#contact").val() || "" ).trim(),
 				topic   = ( $("#qtitle").val()  || "" ).trim(),
-				qmsg    = ( $("#qmessage").val()|| "" ).trim(),
-				$status = $("#questions-status");
+				qmsg    = ( $("#qmessage").val()|| "" ).trim();
 
 			// Basic validation (Topic + Question are required in the form markup).
-			if (!topic || !qmsg) {
-				if ($status.length)
-					$status.text("Please fill in Topic and Question.");
-				return;
-			}
+				if (!topic || !qmsg)
+					return;
 
 			// Build a temporary Google Form post targeting the hidden iframe.
-			var $gf = $('<form>', {
-				action: GOOGLE_FORM_ACTION,
-				method: "POST",
-				target: "gf-hidden"
-			}).append(
-				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.name,     value: name    }),
-				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.email,    value: email   }),
-				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.contact,  value: contact }),
-				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.topic,    value: topic   }),
-				$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.question, value: qmsg    })
-			).appendTo($body);
+				var $gf = $('<form>', {
+					action: GOOGLE_FORM_ACTION,
+					method: "POST",
+					target: "gf-hidden"
+				}).append(
+					$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.name,     value: name    }),
+					$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.email,    value: email   }),
+					$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.contact,  value: contact }),
+					$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.topic,    value: topic   }),
+					$('<input>', { type: "hidden", name: GOOGLE_FORM_ENTRY.question, value: qmsg    })
+				).appendTo($body);
 
-			$gf.submit();
-			$gf.remove();
+				$gf.submit();
+				$gf.remove();
 
 			// User feedback.
-			if ($status.length)
-				$status.text("Thanks — your question has been added. The author will reply within a day.");
+				showQuestionPopup();
 
 			// Reset form fields.
-			$form[0].reset();
+				$form[0].reset();
+
 		});
 
 	// =====================================================================
