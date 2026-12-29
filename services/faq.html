@@ -18,10 +18,22 @@
 			}
 			.faq-filters button.active,
 			.faq-filters button:hover { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.7); }
+
+			/* FAQ items — questions use body font, sentence case, bold */
 			.faq-item { border-bottom:1px solid rgba(255,255,255,.15); padding:1.25rem 0; }
-			.faq-item h2 { margin:0 0 .5rem; font-size:1.15em; }
+			.faq-item h2,
+			.faq-item h3 {
+				font-family: inherit;          /* same font as answers */
+				text-transform: none !important; /* override theme ALL-CAPS */
+				letter-spacing: 0 !important;    /* override theme wide tracking */
+				font-size: 1.05em;
+				font-weight: 700;
+				line-height: 1.4;
+				margin: 0 0 .5rem;
+				color: inherit;
+			}
 			.faq-item .meta { font-size:.8em; opacity:.6; margin:0 0 .5rem; }
-			.faq-item .answer { margin:0; }
+			.faq-item .answer { margin:0; line-height:1.6; }
 			.faq-empty { opacity:.7; padding:1rem 0; }
 			.faq-loading { opacity:.7; padding:1rem 0; }
 		</style>
